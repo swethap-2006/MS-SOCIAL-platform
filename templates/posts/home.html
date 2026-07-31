@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load post_filters %}
+{% block content %}
+<div class="hero-card">
+    <div>
+        <h1>Discover stories, share ideas, and connect.</h1>
+        <p>Build your circle with a modern social experience.</p>
+    </div>
+    <a class="primary-btn" href="{% url 'create_post' %}">Create Post</a>
+</div>
+
+<div class="feed-grid">
+    {% for post in posts %}
+    <article class="post-card">
+        <div class="post-header">
+            <div class="user-pill">
+                {% if post.author.profile.profile_image %}
+                    <img src="{{ post.author.profile.profile_image.url }}" alt="{{ post.author.username }}">
+                {% else %}
+                    <div class="avatar-placeholder">{{ post.author.username|first|upper }}</div>
+                {% endif %}
+                <div>
+                    <a href="{% url 'user_profile' post.author.username %}">{{ post.author.username }}</a>
+                    <p>{{ post.created_at|date:'M d, Y H:i' }}</p>
+                </div>
+            </div>
+            {% if user.is_authenticated and post.author == user %}
+            <div class="post-actions">
+                <a href="{% url 'edit_post' post.pk %}">Edit</a>
+                <a href="{% url 'delete_post' post.pk %}" onclick="return confirm('Delete this post?')">Delete</a>
+            </div>
+            {% endif %}
+        </div>
+        <p class="caption">{{ post.caption }}</p>
+        {% if post.image %}
+            <img class="post-image" src="{{ post.image.url }}" alt="Post image">
+        {% endif %}
+        <div class="post-stats">
+            <a href="{% url 'post_detail' post.pk %}">View details</a>
+            <a href="{% url 'like_post' post.pk %}">
+                {% if post|user_liked:user %}❤️{% else %}🤍{% endif %}
+                {{ post.likes.count }} Likes
+            </a>
+            <span>{{ post.comments.count }} Comments</span>
+        </div>
+        <form class="comment-form" method="post" action="{% url 'add_comment' post.pk %}">
+            {% csrf_token %}
+            {{ comment_form.content }}
+            <button type="submit">Comment</button>
+        </form>
+        <div class="comments-list">
+            {% for comment in post.comments.all %}
+                <div class="comment-item">
+                    <strong>{{ comment.author.username }}</strong>
+                    <span>{{ comment.content }}</span>
+                </div>
+            {% empty %}
+                <p class="muted">Be the first to comment.</p>
+            {% endfor %}
+        </div>
+    </article>
+    {% empty %}
+    <div class="empty-state">No posts yet. Start the conversation.</div>
+    {% endfor %}
+</div>
+{% endblock %}

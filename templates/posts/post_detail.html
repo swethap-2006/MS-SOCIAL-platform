@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="post-card">
+    <div class="post-header">
+        <div class="user-pill">
+            {% if post.author.profile.profile_image %}
+                <img src="{{ post.author.profile.profile_image.url }}" alt="{{ post.author.username }}">
+            {% else %}
+                <div class="avatar-placeholder">{{ post.author.username|first|upper }}</div>
+            {% endif %}
+            <div>
+                <a href="{% url 'user_profile' post.author.username %}">{{ post.author.username }}</a>
+                <p>{{ post.created_at|date:'M d, Y H:i' }}</p>
+            </div>
+        </div>
+    </div>
+    <p class="caption">{{ post.caption }}</p>
+    {% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="Post image">{% endif %}
+    <div class="post-stats">
+        <span>{{ post.likes.count }} Likes</span>
+        <span>{{ post.comments.count }} Comments</span>
+    </div>
+    <form class="comment-form" method="post" action="{% url 'add_comment' post.pk %}">
+        {% csrf_token %}
+        {{ comment_form.content }}
+        <button type="submit">Comment</button>
+    </form>
+    <div class="comments-list">
+        {% for comment in post.comments.all %}
+            <div class="comment-item">
+                <strong>{{ comment.author.username }}</strong>
+                <span>{{ comment.content }}</span>
+            </div>
+        {% empty %}
+            <p class="muted">No comments yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

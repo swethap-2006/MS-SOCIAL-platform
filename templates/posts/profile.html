@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="profile-card">
+    <div class="profile-top">
+        {% if profile.profile_image %}
+            <img class="profile-avatar" src="{{ profile.profile_image.url }}" alt="{{ profile.user.username }}">
+        {% else %}
+            <div class="profile-avatar placeholder">{{ profile.user.username|first|upper }}</div>
+        {% endif %}
+        <div>
+            <h2>{{ profile.user.username }}</h2>
+            <p>{{ profile.bio|default:'No bio yet.' }}</p>
+            <div class="stats-row">
+                <span>{{ profile.posts_count }} posts</span>
+                <span>{{ profile.followers_count }} followers</span>
+                <span>{{ profile.following_count }} following</span>
+            </div>
+        </div>
+    </div>
+    <div class="profile-actions">
+        <a class="secondary-btn" href="{% url 'edit_profile' %}">Edit Profile</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card">
+    <h2>Search users</h2>
+    {% if query %}
+        <p>Showing results for "{{ query }}"</p>
+    {% endif %}
+    {% if users %}
+        <ul class="user-list">
+            {% for user in users %}
+                <li><a href="{% url 'user_profile' user.username %}">{{ user.username }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="muted">No users found.</p>
+    {% endif %}
+</div>
+{% endblock %}

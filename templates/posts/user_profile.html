@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="profile-card">
+    <div class="profile-top">
+        {% if profile.profile_image %}
+            <img class="profile-avatar" src="{{ profile.profile_image.url }}" alt="{{ profile.user.username }}">
+        {% else %}
+            <div class="profile-avatar placeholder">{{ profile.user.username|first|upper }}</div>
+        {% endif %}
+        <div>
+            <h2>{{ profile.user.username }}</h2>
+            <p>{{ profile.bio|default:'No bio yet.' }}</p>
+            <div class="stats-row">
+                <span>{{ profile.posts_count }} posts</span>
+                <span>{{ profile.followers_count }} followers</span>
+                <span>{{ profile.following_count }} following</span>
+            </div>
+        </div>
+    </div>
+    {% if user.is_authenticated and user != profile.user %}
+        <div class="profile-actions">
+            {% if is_following %}
+                <a class="secondary-btn" href="{% url 'unfollow_user' profile.user.username %}">Unfollow</a>
+            {% else %}
+                <a class="primary-btn" href="{% url 'follow_user' profile.user.username %}">Follow</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+<div class="feed-grid">
+    {% for post in posts %}
+    <article class="post-card">
+        <p class="caption">{{ post.caption }}</p>
+        {% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="Post image">{% endif %}
+        <div class="post-stats"><span>{{ post.likes.count }} Likes</span><span>{{ post.comments.count }} Comments</span></div>
+    </article>
+    {% empty %}
+    <div class="empty-state">No posts from this user yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}
